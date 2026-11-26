@@ -1,195 +1,197 @@
-// Admin login details
-const ADMIN_USERNAME = "admin";
-const ADMIN_PASSWORD = "admin123";
+// ===== Admin account =====
+const adminName = "admin";
+const adminPassword = "admin123";
 
-// App state
+// ===== First products (shown when the page opens the first time) =====
+const defaultProducts = [
+    { id: 1, name: "Heartleaf Cleansing Oil", category: "Cleanser", price: 18.5, image: "https://anua.com/cdn/shop/files/anua-us-cleanser-heartleaf-pore-control-cleansing-oil-1239193742.jpg?v=1779181871&width=600", description: "Gently removes makeup and dirt without drying your skin." },
+    { id: 2, name: "Heartleaf Pore Toner", category: "Toner", price: 22, image: "https://anua.com/cdn/shop/files/anua-us-toner-heartleaf-77-soothing-toner-1239193744.jpg?v=1779181932&width=600", description: "Calms redness and tightens the look of pores." },
+    { id: 3, name: "Niacinamide Serum", category: "Serum", price: 28, image: "https://anua.com/cdn/shop/files/anua-global-ampoule-serum-niacinamide-10-txa-4-serum-for-brightening-and-dark-spots-1239193722.jpg?v=1779177130&width=600", description: "Evens skin tone and gives a fresh look." },
+    { id: 4, name: "Rice Ceramide Serum", category: "Serum", price: 24, image: "https://anua.com/cdn/shop/files/anua-us-ampoule-serum-rice-ceramide-7-hydrating-barrier-serum-1239193730.jpg?v=1779178029&width=600", description: "Light cream that keeps skin soft all day." },
+    { id: 5, name: "Daily Sunscreen SPF 50", category: "Sunscreen", price: 20, image: "https://anua.com/cdn/shop/files/anua-us-sunscreen-bogo-invisible-matte-finish-sunscreen-1267644914.jpg?v=1794913090&width=600", description: "Light sunscreen with no white cast." },
+    { id: 6, name: "Soothing Foam Cleanser", category: "Cleanser", price: 15, image: "https://anua.com/cdn/shop/files/anua-us-cleanser-heartleaf-quercetinol-pore-deep-cleansing-foam-1239193718.jpg?v=1779181814&width=600", description: "A soft foam for sensitive skin." }
+];
+
+// ===== Variables =====
 let products = [];
 let cartItems = [];
 let selectedCategory = "All";
-let editId = 0; // 0 means adding a new product
+let editId = 0; // 0 = adding new product, other number = editing that product
 
-// Load saved products and cart from browser localStorage
-function loadData() {
-    const savedProducts = localStorage.getItem("products");
+
+// ===== Load data from localStorage =====
+const loadData = () => {
+    const savedProducts = localStorage.getItem('products');
     if (savedProducts) {
         products = JSON.parse(savedProducts);
     } else {
-        products = [];
-        saveProducts();
+        products = defaultProducts;
+        localStorage.setItem('products', JSON.stringify(products));
     }
 
-    const savedCart = localStorage.getItem("cartItems");
+    const savedCart = localStorage.getItem('cartItems');
     if (savedCart) {
         cartItems = JSON.parse(savedCart);
-    } else {
-        cartItems = [];
     }
-}
+};
 
-// Save products list to localStorage
-function saveProducts() {
-    localStorage.setItem("products", JSON.stringify(products));
-}
+// ===== Check who is logged in =====
+const isLoggedIn = () => {
+    return localStorage.getItem('username') !== null;
+};
 
-// Save cart list to localStorage
-function saveCart() {
-    localStorage.setItem("cartItems", JSON.stringify(cartItems));
-}
+const isAdmin = () => {
+    return localStorage.getItem('role') === 'admin';
+};
 
-// Check if a user is logged in
-function isLoggedIn() {
-    return localStorage.getItem("username") !== null;
-}
 
-// Check if current user is admin
-function isAdmin() {
-    return localStorage.getItem("role") === "admin";
-}
+// ===== Open and close popups =====
+const openModal = (id) => {
+    document.getElementById(id).style.display = 'flex';
+};
 
-// Open or close a modal by ID
-function openModal(modalId) {
-    document.getElementById(modalId).style.display = "flex";
-}
+const closeModal = (id) => {
+    document.getElementById(id).style.display = 'none';
+};
 
-function closeModal(modalId) {
-    document.getElementById(modalId).style.display = "none";
-}
 
-// Update header buttons, role badge, and cart counter
-function updateHeader() {
-    const username = localStorage.getItem("username");
-    const userNameBadge = document.getElementById("userName");
-    const loginButton = document.getElementById("loginButton");
-    const adminBar = document.getElementById("adminBar");
-    const cartButton = document.getElementById("cartButton");
-    const cartCount = document.getElementById("cartCount");
+// ===== Header =====
+const updateHeader = () => {
+    const username = localStorage.getItem('username');
 
     if (isLoggedIn()) {
-        userNameBadge.style.display = "inline";
-        userNameBadge.innerText = isAdmin() ? "Admin" : username;
-        loginButton.innerText = "Logout";
+        document.getElementById('userName').style.display = 'inline';
+        document.getElementById('userName').innerText = isAdmin() ? 'Admin' : username;
+        document.getElementById('loginButton').innerText = 'Logout';
     } else {
-        userNameBadge.style.display = "none";
-        loginButton.innerText = "Login";
+        document.getElementById('userName').style.display = 'none';
+        document.getElementById('loginButton').innerText = 'Login';
     }
 
+    // Admin sees the Add Product button, but no cart
     if (isAdmin()) {
-        adminBar.style.display = "flex";
-        cartButton.style.display = "none";
+        document.getElementById('adminBar').style.display = 'flex';
+        document.getElementById('cartButton').style.display = 'none';
     } else {
-        adminBar.style.display = "none";
-        cartButton.style.display = "inline";
+        document.getElementById('adminBar').style.display = 'none';
+        document.getElementById('cartButton').style.display = 'inline';
     }
 
-    let totalQuantity = 0;
-    for (let i = 0; i < cartItems.length; i++) {
-        totalQuantity += cartItems[i].quantity;
+    // Cart number
+    const totalCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+    document.getElementById('cartCount').innerText = totalCount;
+
+    // Hide the number when the cart is empty
+    if (totalCount === 0) {
+        document.getElementById('cartCount').style.display = 'none';
+    } else {
+        document.getElementById('cartCount').style.display = 'flex';
     }
+};
 
-    cartCount.innerText = totalQuantity;
-    cartCount.style.display = totalQuantity === 0 ? "none" : "flex";
-}
 
-// Login button click handler
-function handleLoginButton() {
+// ===== Login and Logout =====
+const handleLoginButton = () => {
     if (isLoggedIn()) {
-        localStorage.removeItem("username");
-        localStorage.removeItem("role");
+        // Logout
+        localStorage.removeItem('username');
+        localStorage.removeItem('role');
         updateHeader();
         showProducts();
     } else {
-        openModal("loginModal");
+        openModal('loginModal');
     }
-}
+};
 
-// Handle login form submit
-function handleLogin(event) {
-    event.preventDefault();
+const handleLogin = (e) => {
+    e.preventDefault();
 
-    const username = document.getElementById("usernameInput").value.trim();
-    const password = document.getElementById("passwordInput").value;
+    const username = document.getElementById('usernameInput').value;
+    const password = document.getElementById('passwordInput').value;
 
-    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-        localStorage.setItem("role", "admin");
+    // If info matches admin -> admin, if not -> customer
+    if (username === adminName && password === adminPassword) {
+        localStorage.setItem('role', 'admin');
     } else {
-        localStorage.setItem("role", "customer");
+        localStorage.setItem('role', 'customer');
     }
-    localStorage.setItem("username", username);
+    localStorage.setItem('username', username);
 
-    document.getElementById("usernameInput").value = "";
-    document.getElementById("passwordInput").value = "";
+    document.getElementById('usernameInput').value = '';
+    document.getElementById('passwordInput').value = '';
 
-    closeModal("loginModal");
+    closeModal('loginModal');
     updateHeader();
     showProducts();
 
-    alert(isAdmin() ? "Logged in as Admin!" : "Logged in as Customer!");
-}
+    if (isAdmin()) {
+        alert('Logged in as Admin!');
+    } else {
+        alert('Logged in as Customer!');
+    }
+};
 
-// Render category filter buttons from existing products
-function showCategories() {
-    const categories = ["All"];
 
-    for (let i = 0; i < products.length; i++) {
-        const category = products[i].category;
-        if (!categories.includes(category)) {
-            categories.push(category);
+// ===== Show category buttons =====
+const showCategories = () => {
+    // Get each category one time only
+    const categories = ['All'];
+    products.forEach((product) => {
+        if (!categories.includes(product.category)) {
+            categories.push(product.category);
         }
-    }
-
-    if (!categories.includes(selectedCategory)) {
-        selectedCategory = "All";
-    }
-
-    let html = "";
-    for (let i = 0; i < categories.length; i++) {
-        const category = categories[i];
-        const activeClass = category === selectedCategory ? "active" : "";
-        html += `<button class="${activeClass}" onclick="selectCategory('${category}')">${category}</button>`;
-    }
-
-    document.getElementById("categoryBar").innerHTML = html;
-}
-
-// Filter by selected category
-function selectCategory(category) {
-    selectedCategory = category;
-    showProducts();
-}
-
-// Render product cards
-function showProducts() {
-    showCategories();
-
-    const filteredProducts = products.filter(function (product) {
-        return selectedCategory === "All" || product.category === selectedCategory;
     });
 
-    const productList = document.getElementById("productList");
+    // If the selected category does not exist anymore, go back to All
+    if (!categories.includes(selectedCategory)) {
+        selectedCategory = 'All';
+    }
+
+    let html = '';
+    categories.forEach((category) => {
+        const activeClass = category === selectedCategory ? 'active' : '';
+        html += `<button class="${activeClass}" onclick="selectCategory('${category}')">${category}</button>`;
+    });
+
+    document.getElementById('categoryBar').innerHTML = html;
+};
+
+const selectCategory = (category) => {
+    selectedCategory = category;
+    showProducts();
+};
+
+
+// ===== Show product cards =====
+const showProducts = () => {
+    showCategories();
+
+    // Filter by category
+    const filteredProducts = products.filter((product) => {
+        return selectedCategory === 'All' || product.category === selectedCategory;
+    });
 
     if (filteredProducts.length === 0) {
-        productList.innerHTML = "<p>No products yet.</p>";
+        document.getElementById('productList').innerHTML = '<p>No products found.</p>';
         return;
     }
 
-    let html = "";
-    for (let i = 0; i < filteredProducts.length; i++) {
-        const product = filteredProducts[i];
-        const firstLetter = product.name ? product.name[0].toUpperCase() : "A";
-
-        let imageHtml = firstLetter;
+    let html = '';
+    filteredProducts.forEach((product) => {
+        // Show image, or first letter if there is no image
+        let imageHtml = product.name[0];
         if (product.image) {
             imageHtml = `<img src="${product.image}" alt="${product.name}">`;
         }
 
-        let buttonsHtml = "";
+        // Admin sees Edit and Delete, others see Add
+        let buttonsHtml = '';
         if (isAdmin()) {
             buttonsHtml = `
                 <div>
                     <button class="gray-button" onclick="openEditForm(${product.id})">Edit</button>
                     <button class="red-button" onclick="deleteProduct(${product.id})">Delete</button>
-                </div>
-            `;
+                </div>`;
         } else {
             buttonsHtml = `<button class="green-button" onclick="addToCart(${product.id})">Add to bag</button>`;
         }
@@ -204,63 +206,59 @@ function showProducts() {
                     <span class="price">$${product.price.toFixed(2)}</span>
                     ${buttonsHtml}
                 </div>
-            </div>
-        `;
-    }
-
-    productList.innerHTML = html;
-}
-
-// Open form for adding a new product
-function openAddForm() {
-    editId = 0;
-    document.getElementById("productFormTitle").innerText = "Add Product";
-    document.getElementById("nameInput").value = "";
-    document.getElementById("categoryInput").value = "";
-    document.getElementById("priceInput").value = "";
-    document.getElementById("imageInput").value = "";
-    document.getElementById("descriptionInput").value = "";
-    openModal("productModal");
-}
-
-// Open form pre-filled for editing a product
-function openEditForm(id) {
-    const product = products.find(function (item) {
-        return item.id === id;
+            </div>`;
     });
 
-    if (!product) {
-        return;
-    }
+    document.getElementById('productList').innerHTML = html;
+};
+
+
+// ===== Admin: Add product =====
+const openAddForm = () => {
+    editId = 0;
+    document.getElementById('productFormTitle').innerText = 'Add Product';
+    document.getElementById('nameInput').value = '';
+    document.getElementById('categoryInput').value = '';
+    document.getElementById('priceInput').value = '';
+    document.getElementById('imageInput').value = '';
+    document.getElementById('descriptionInput').value = '';
+    openModal('productModal');
+};
+
+// ===== Admin: Edit product =====
+const openEditForm = (id) => {
+    const product = products.find((p) => p.id === id);
 
     editId = id;
-    document.getElementById("productFormTitle").innerText = "Edit Product";
-    document.getElementById("nameInput").value = product.name;
-    document.getElementById("categoryInput").value = product.category;
-    document.getElementById("priceInput").value = product.price;
-    document.getElementById("imageInput").value = product.image;
-    document.getElementById("descriptionInput").value = product.description;
-    openModal("productModal");
-}
+    document.getElementById('productFormTitle').innerText = 'Edit Product';
+    document.getElementById('nameInput').value = product.name;
+    document.getElementById('categoryInput').value = product.category;
+    document.getElementById('priceInput').value = product.price;
+    document.getElementById('imageInput').value = product.image;
+    document.getElementById('descriptionInput').value = product.description;
+    openModal('productModal');
+};
 
-// Add or update product in localStorage
-function saveProduct(event) {
-    event.preventDefault();
+// ===== Admin: Save (for both add and edit) =====
+const saveProduct = (e) => {
+    e.preventDefault();
 
+    // Only admin can do this
     if (!isAdmin()) {
-        alert("Only admin can do this!");
+        alert('Only admin can do this!');
         return;
     }
 
-    const name = document.getElementById("nameInput").value.trim();
-    const category = document.getElementById("categoryInput").value.trim();
-    const price = parseFloat(document.getElementById("priceInput").value);
-    const image = document.getElementById("imageInput").value.trim();
-    const description = document.getElementById("descriptionInput").value.trim();
+    const name = document.getElementById('nameInput').value;
+    const category = document.getElementById('categoryInput').value;
+    const price = parseFloat(document.getElementById('priceInput').value);
+    const image = document.getElementById('imageInput').value;
+    const description = document.getElementById('descriptionInput').value;
 
     if (editId === 0) {
+        // Add new product
         const newProduct = {
-            id: Date.now(),
+            id: Date.now(), // a number that is different every time
             name: name,
             category: category,
             price: price,
@@ -268,65 +266,54 @@ function saveProduct(event) {
             description: description
         };
         products.push(newProduct);
-        alert("Product added!");
+        alert('Product added!');
     } else {
-        const product = products.find(function (item) {
-            return item.id === editId;
-        });
-        if (product) {
-            product.name = name;
-            product.category = category;
-            product.price = price;
-            product.image = image;
-            product.description = description;
-            alert("Product updated!");
-        }
+        // Edit old product
+        const product = products.find((p) => p.id === editId);
+        product.name = name;
+        product.category = category;
+        product.price = price;
+        product.image = image;
+        product.description = description;
+        alert('Product updated!');
     }
 
-    saveProducts();
-    closeModal("productModal");
+    localStorage.setItem('products', JSON.stringify(products));
+    closeModal('productModal');
     showProducts();
-}
+};
 
-// Delete product from localStorage
-function deleteProduct(id) {
+// ===== Admin: Delete product =====
+const deleteProduct = (id) => {
     if (!isAdmin()) {
-        alert("Only admin can do this!");
+        alert('Only admin can do this!');
         return;
     }
 
-    const confirmed = confirm("Do you want to delete this product?");
-    if (confirmed) {
-        products = products.filter(function (item) {
-            return item.id !== id;
-        });
-        saveProducts();
+    const sure = confirm('Do you want to delete this product?');
+    if (sure) {
+        products = products.filter((p) => p.id !== id);
+        localStorage.setItem('products', JSON.stringify(products));
         showProducts();
     }
-}
+};
 
-// Add product to shopping bag
-function addToCart(id) {
+
+// ===== Customer: Add to cart =====
+const addToCart = (id) => {
+    // Check if user is logged in
     if (!isLoggedIn()) {
-        alert("Please login to add items to your bag!");
-        openModal("loginModal");
+        alert('Please login to add items to your bag!');
+        openModal('loginModal');
         return;
     }
 
-    const product = products.find(function (item) {
-        return item.id === id;
-    });
+    const product = products.find((p) => p.id === id);
 
-    if (!product) {
-        return;
-    }
-
-    const existingItem = cartItems.find(function (item) {
-        return item.id === id;
-    });
-
-    if (existingItem) {
-        existingItem.quantity += 1;
+    // If it is already in the cart, add 1 more
+    const oldItem = cartItems.find((item) => item.id === id);
+    if (oldItem) {
+        oldItem.quantity = oldItem.quantity + 1;
     } else {
         cartItems.push({
             id: product.id,
@@ -336,40 +323,31 @@ function addToCart(id) {
         });
     }
 
-    saveCart();
+    localStorage.setItem('cartItems', JSON.stringify(cartItems));
     updateHeader();
-    alert("Added to bag!");
-}
+    alert('Added to bag!');
+};
 
-// Open cart modal
-function openCart() {
+// ===== Show the cart =====
+const openCart = () => {
     if (!isLoggedIn()) {
-        alert("Please login to see your bag!");
-        openModal("loginModal");
+        alert('Please login to see your bag!');
+        openModal('loginModal');
         return;
     }
     showCart();
-    openModal("cartModal");
-}
+    openModal('cartModal');
+};
 
-// Render cart items and totals
-function showCart() {
-    const cartList = document.getElementById("cartList");
-    const cartTotal = document.getElementById("cartTotal");
-
+const showCart = () => {
     if (cartItems.length === 0) {
-        cartList.innerHTML = '<p class="small-text">Your bag is currently empty.</p>';
-        cartTotal.innerHTML = "";
+        document.getElementById('cartList').innerHTML = '<p class="small-text">Your bag is currently empty.</p>';
+        document.getElementById('cartTotal').innerHTML = '';
         return;
     }
 
-    let html = "";
-    let subtotal = 0;
-
-    for (let i = 0; i < cartItems.length; i++) {
-        const item = cartItems[i];
-        subtotal += item.price * item.quantity;
-
+    let html = '';
+    cartItems.forEach((item, index) => {
         html += `
             <div class="cart-item">
                 <div>
@@ -377,53 +355,59 @@ function showCart() {
                     <span>$${item.price.toFixed(2)}</span>
                 </div>
                 <div>
-                    <button onclick="updateQuantity(${i}, -1)">-</button>
+                    <button onclick="updateQuantity(${index}, -1)">-</button>
                     ${item.quantity}
-                    <button onclick="updateQuantity(${i}, 1)">+</button>
+                    <button onclick="updateQuantity(${index}, 1)">+</button>
                 </div>
-            </div>
-        `;
-    }
+            </div>`;
+    });
+    document.getElementById('cartList').innerHTML = html;
 
-    const shipping = subtotal >= 50 ? 0 : 5;
-    const grandTotal = subtotal + shipping;
+    // Total price
+    const totalAmount = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-    cartList.innerHTML = html;
-    cartTotal.innerHTML = `
-        <div class="total-row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
-        <div class="total-row"><span>Shipping</span><span>${shipping === 0 ? "FREE" : "$" + shipping.toFixed(2)}</span></div>
-        <div class="total-row"><b>Total</b><b>$${grandTotal.toFixed(2)}</b></div>
-    `;
-}
+    // Free shipping condition
+    const shippingCost = totalAmount >= 50 ? 0 : 5;
+    const grandTotal = totalAmount + shippingCost;
 
-// Change item quantity in cart
-function updateQuantity(index, change) {
-    cartItems[index].quantity += change;
+    document.getElementById('cartTotal').innerHTML = `
+        <div class="total-row"><span>Subtotal</span><span>$${totalAmount.toFixed(2)}</span></div>
+        <div class="total-row"><span>Shipping</span><span>${shippingCost === 0 ? 'FREE' : '$' + shippingCost.toFixed(2)}</span></div>
+        <div class="total-row"><b>Total</b><b>$${grandTotal.toFixed(2)}</b></div>`;
+};
 
+// ===== Change quantity (+ and -) =====
+const updateQuantity = (index, change) => {
+    cartItems[index].quantity = cartItems[index].quantity + change;
+
+    // Remove item if quantity is 0
     if (cartItems[index].quantity <= 0) {
         cartItems.splice(index, 1);
     }
 
-    saveCart();
+    localStorage.setItem('cartItems', JSON.stringify(cartItems));
     showCart();
     updateHeader();
-}
+};
 
-// Complete checkout
-function handleCheckout() {
+// ===== Place order =====
+const handleCheckout = () => {
     if (cartItems.length === 0) {
-        alert("Your bag is empty.");
+        alert('Your bag is empty.');
         return;
     }
 
-    alert("Order placed successfully!");
-    cartItems = [];
-    localStorage.removeItem("cartItems");
-    closeModal("cartModal");
-    updateHeader();
-}
+    alert('🎉 Order placed successfully!');
 
-// Start app
+    // Clear cart
+    cartItems = [];
+    localStorage.removeItem('cartItems');
+    closeModal('cartModal');
+    updateHeader();
+};
+
+
+// ===== Start the page =====
 loadData();
 updateHeader();
 showProducts();
