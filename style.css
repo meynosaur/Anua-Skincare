@@ -1,0 +1,349 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #faf8f5;
+    color: #2c322e;
+}
+
+button {
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+}
+
+.announcement {
+    background-color: #f1ede7;
+    text-align: center;
+    padding: 8px;
+    font-size: 12px;
+    color: #727a74;
+    border-bottom: 1px solid #eeebe6;
+}
+
+header {
+    background-color: white;
+    border-bottom: 1px solid #eeebe6;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.header-box {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-family: Georgia, serif;
+    color: #4a5d4e;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.header-right button {
+    background: none;
+    border: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#userName {
+    font-size: 12px;
+    font-weight: bold;
+    color: #4a5d4e;
+    background-color: #f4f0eb;
+    padding: 4px 10px;
+    border-radius: 8px;
+}
+
+#cartButton {
+    position: relative;   
+    font-size: 24px; 
+}
+
+#cartCount {
+    position: absolute;  
+    top: -4px;
+    right: -8px;
+    background-color: #4a5d4e;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.title {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    font-weight: normal;
+    color: #4a5d4e;
+    text-align: center;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #727a74;
+    text-align: center;
+    margin: 8px 0 24px 0;
+}
+
+.category-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.category-bar button {
+    padding: 8px 18px;
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 12px;
+    border: 1px solid #eeebe6;
+    background-color: white;
+    color: #727a74;
+}
+
+.category-bar button.active {
+    background-color: #4a5d4e;
+    color: white;
+}
+
+.admin-bar {
+    display: none;
+    justify-content: flex-end;
+    margin-bottom: 16px;
+}
+
+.product-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 24px;
+}
+
+.card {
+    background-color: #f4f0eb;
+    border: 1px solid #eeebe6;
+    border-radius: 16px;
+    padding: 18px;
+}
+
+.card-image {
+    height: 220px;
+    background-color: white;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-size: 60px;
+    color: #4a5d4e;
+}
+
+.card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.category-tag {
+    font-size: 11px;
+    font-weight: bold;
+    background-color: #f1ede7;
+    color: #4a5d4e;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.card h3 {
+    font-family: Georgia, serif;
+    font-size: 16px;
+    margin: 10px 0 4px 0;
+}
+
+.card p {
+    font-size: 12px;
+    color: #727a74;
+    line-height: 1.5;
+}
+
+.card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #eeebe6;
+}
+
+.price {
+    font-weight: bold;
+    font-size: 14px;
+    color: #4a5d4e;
+}
+
+.green-button {
+    background-color: #4a5d4e;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.green-button:hover {
+    background-color: #3b4b3e;
+}
+
+.gray-button {
+    background-color: #f4f0eb;
+    color: #2c322e;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.red-button {
+    background-color: #fdecec;
+    color: #b3261e;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(44, 50, 46, 0.4);
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+
+.modal-box {
+    background-color: white;
+    width: 90%;
+    max-width: 420px;
+    max-height: 90%;
+    overflow-y: auto;
+    padding: 28px;
+    border-radius: 24px;
+}
+
+.modal-box h2 {
+    font-family: Georgia, serif;
+    font-weight: normal;
+    color: #4a5d4e;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.small-text {
+    font-size: 12px;
+    color: #727a74;
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.modal-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 12px 0 6px 0;
+}
+
+.modal-box input,
+.modal-box textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    background-color: #faf8f5;
+    border: 1px solid #eeebe6;
+    border-radius: 12px;
+}
+
+.button-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #eeebe6;
+    font-size: 13px;
+}
+
+.cart-item span {
+    font-size: 12px;
+    color: #727a74;
+}
+
+.cart-item button {
+    width: 26px;
+    height: 26px;
+    background-color: #faf8f5;
+    border: 1px solid #eeebe6;
+    border-radius: 8px;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+footer {
+    background-color: #f4f0eb;
+    border-top: 1px solid #eeebe6;
+    padding: 30px 20px;
+    text-align: center;
+    color: #727a74;
+    font-size: 12px;
+}
+
+footer h3 {
+    margin-bottom: 8px;
+}

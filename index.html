@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anua Skincare</title>
+    <link rel="stylesheet" href="style.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+
+<body>
+
+    <div class="announcement">Free shipping on orders over $50</div>
+    <header>
+        <div class="header-box">
+            <h2 class="logo">Anua</h2>
+
+            <div class="header-right">
+                <span id="userName"></span>
+                <button id="loginButton" onclick="handleLoginButton()">Login</button>
+                <button id="cartButton" onclick="openCart()">
+                    <i class='bx bx-cart'></i><span id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <h1 class="title">All Products</h1>
+        <p class="subtitle">Browse our natural collection crafted for your skin balance.</p>
+
+        <div id="categoryBar" class="category-bar"></div>
+
+        <div id="adminBar" class="admin-bar">
+            <button class="green-button" onclick="openAddForm()">+ Add Product</button>
+        </div>
+
+        <div id="productList" class="product-list"></div>
+    </main>
+
+    <footer>
+        <h3 class="logo">Anua</h3>
+        <p>© 2026 Anua Skincare. All rights reserved. Inspired by nature, made for your skin.</p>
+    </footer>
+
+
+    <div id="loginModal" class="modal">
+        <div class="modal-box">
+            <h2>Welcome</h2>
+            <p class="small-text">Login to add products to your bag</p>
+
+            <form onsubmit="handleLogin(event)">
+                <label>Username</label>
+                <input type="text" id="usernameInput" placeholder="Enter username" required>
+
+                <label>Password</label>
+                <input type="password" id="passwordInput" placeholder="Enter password" required>
+
+                <div class="button-row">
+                    <button type="button" class="gray-button" onclick="closeModal('loginModal')">Cancel</button>
+                    <button type="submit" class="green-button">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="productModal" class="modal">
+        <div class="modal-box">
+            <h2 id="productFormTitle">Add Product</h2>
+
+            <form onsubmit="saveProduct(event)">
+                <label>Name</label>
+                <input type="text" id="nameInput" required>
+
+                <label>Category</label>
+                <input type="text" id="categoryInput" placeholder="Example: Cleanser" required>
+
+                <label>Price ($)</label>
+                <input type="number" id="priceInput" step="0.01" required>
+
+                <label>Image link (optional)</label>
+                <input type="text" id="imageInput" placeholder="https://...">
+
+                <label>Description</label>
+                <textarea id="descriptionInput" rows="3" required></textarea>
+
+                <div class="button-row">
+                    <button type="button" class="gray-button" onclick="closeModal('productModal')">Cancel</button>
+                    <button type="submit" class="green-button">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-box">
+            <h2>Your Shopping Bag</h2>
+            <div id="cartList"></div>
+            <div id="cartTotal"></div>
+
+            <div class="button-row">
+                <button class="gray-button" onclick="closeModal('cartModal')">Close</button>
+                <button class="green-button" onclick="handleCheckout()">Place Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
